@@ -84,49 +84,6 @@
 <body class="text-gray-900">
 
 <div id="app" class="min-h-screen flex flex-col">
-  <!-- Firebase Module Scripts -->
-  <script type="module">
-    // Import the functions you need from the SDKs you need
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
-    import { 
-      getAuth, 
-      createUserWithEmailAndPassword, 
-      signInWithEmailAndPassword, 
-      sendPasswordResetEmail, 
-      signOut, 
-      onAuthStateChanged 
-    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
-    import { 
-      getFirestore, 
-      doc, 
-      setDoc, 
-      getDoc, 
-      updateDoc, 
-      increment 
-    } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
-
-    // Your web app's Firebase configuration
-    const firebaseConfig = {
-      apiKey: "AIzaSyA4qsSSjdGtu_8NnB0dfJGDFzZYUp9v8yw",
-      authDomain: "guess-what-1.firebaseapp.com",
-      projectId: "guess-what-1",
-      storageBucket: "guess-what-1.firebasestorage.app",
-      messagingSenderId: "948118979596",
-      appId: "1:948118979596:web:d12bdc3e5efdf7f10e1a29",
-      measurementId: "G-H9E107ZPSV"
-    };
-
-    // Initialize Firebase
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // Make Firebase available globally for non-module code
-    window.firebaseApp = { auth, db, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged };
-  </script>
-
   <!-- Modal for notifications -->
   <div id="modal" class="modal-overlay hidden">
     <div class="modal text-center">
@@ -136,7 +93,7 @@
     </div>
   </div>
 
-  <!-- Auth Page -->
+  <!-- Auth Page (Login/Register) -->
   <section id="authPage" class="min-h-screen flex items-center justify-center bg-gray-100 p-6">
     <div class="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
       <div class="flex mb-6">
@@ -324,11 +281,81 @@
   </footer>
 </div>
 
+<!-- Firebase Module Scripts -->
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-analytics.js";
+  import { 
+    getAuth, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    sendPasswordResetEmail, 
+    signOut, 
+    onAuthStateChanged 
+  } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+  import { 
+    getFirestore, 
+    doc, 
+    setDoc, 
+    getDoc, 
+    updateDoc, 
+    increment 
+  } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyA4qsSSjdGtu_8NnB0dfJGDFzZYUp9v8yw",
+    authDomain: "guess-what-1.firebaseapp.com",
+    projectId: "guess-what-1",
+    storageBucket: "guess-what-1.firebasestorage.app",
+    messagingSenderId: "948118979596",
+    appId: "1:948118979596:web:d12bdc3e5efdf7f10e1a29",
+    measurementId: "G-H9E107ZPSV"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Make Firebase available globally for non-module code
+  window.firebaseApp = { 
+    auth, 
+    db, 
+    createUserWithEmailAndPassword, 
+    signInWithEmailAndPassword, 
+    sendPasswordResetEmail, 
+    signOut, 
+    onAuthStateChanged, 
+    doc, 
+    setDoc, 
+    getDoc, 
+    updateDoc, 
+    increment 
+  };
+</script>
+
 <script>
 (() => {
   // Wait for DOM to load
   document.addEventListener('DOMContentLoaded', () => {
-    const { auth, db, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, doc, getDoc, updateDoc, increment } = window.firebaseApp;
+    const { 
+      auth, 
+      db, 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword, 
+      sendPasswordResetEmail, 
+      signOut, 
+      onAuthStateChanged, 
+      doc, 
+      setDoc, 
+      getDoc, 
+      updateDoc, 
+      increment 
+    } = window.firebaseApp;
+    
     let user = null;
     let userData = { points: 25, agents: 0, agentUsesToday: 0, stakedPoints: 0, incomeLog: [] };
     let guesses = Array(25).fill(null).map(() => ({ number: '', type: '4D' }));
@@ -471,7 +498,7 @@
         numInput.value = guess.number;
         numInput.className = 'p-2 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-purple-500 text-center';
         numInput.addEventListener('input', (e) => {
-          let val = e.target.value.replace(/\D/g, '').slice(0, 4);
+          var val = e.target.value.replace(/\D/g, '').slice(0, 4);
           e.target.value = val;
           guesses[i].number = val;
         });
@@ -516,6 +543,7 @@
           userData = { username: user.email.split('@')[0] || '', points: 25, agents: 0, agentUsesToday: 0, stakedPoints: 0, incomeLog: [] };
           await setDoc(doc(db, "users", user.uid), userData);
         }
+        // Successfully logged in, show dashboard
         authPage.classList.add('hidden');
         dashboardPage.classList.remove('hidden');
         welcomeUsername.textContent = userData.username;
@@ -523,13 +551,15 @@
         updateAgentDisplay();
         updatePoints();
         renderGuessColumns();
-        showPage('gamePage');
+        showPage('gamePage');  // Direct to game page
         interval = setInterval(updateCountdown, 1000);
         updateCountdown();
+        console.log('User logged in and redirected to dashboard');
       } else {
         authPage.classList.remove('hidden');
         dashboardPage.classList.add('hidden');
         if (interval) clearInterval(interval);
+        console.log('User logged out');
       }
     });
 
@@ -579,6 +609,7 @@
         await signInWithEmailAndPassword(auth, email, password);
         showModal('Success!', 'Logged in.');
         loginForm.reset();
+        // Navigation handled by onAuthStateChanged
       } catch (error) {
         showModal('Error', error.message);
       }
